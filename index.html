@@ -192,22 +192,7 @@
     .btn-pause:hover { background: rgba(41,182,246,0.2); }
 
     /* ── BOTTOM BAR ── */
-    .hud-bottom { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 12px; pointer-events: all; }
-
-    /* D-Pad */
-    .dpad { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
-    .dpad-btn {
-      position: absolute; background: rgba(11,29,58,0.85); border: 2px solid rgba(41,182,246,0.4);
-      color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      width: 38px; height: 38px; border-radius: 8px; user-select: none;
-      -webkit-user-select: none; transition: background 0.1s;
-    }
-    .dpad-btn:active, .dpad-btn.pressed { background: rgba(41,182,246,0.35); }
-    .dpad-up    { top: 0; left: 50%; transform: translateX(-50%); }
-    .dpad-down  { bottom: 0; left: 50%; transform: translateX(-50%); }
-    .dpad-left  { left: 0; top: 50%; transform: translateY(-50%); }
-    .dpad-right { right: 0; top: 50%; transform: translateY(-50%); }
-    .dpad-center { left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; width: 32px; height: 32px; font-size: 12px; background: rgba(41,182,246,0.2); }
+    .hud-bottom { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding: 0 16px; pointer-events: all; }
 
     /* Key Bar */
     .key-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 12px; }
@@ -421,6 +406,7 @@
       .gameover-btns { flex-direction: column; }
       .hud-tc-row .timer-pill { display: none; }
       .audio-mute-btn { top: auto; bottom: 92px; right: 14px; }
+      .menu-bottom-badge { display: none; }
     }
   </style>
 </head>
@@ -522,13 +508,6 @@
   </div>
   <!-- Bottom Bar -->
   <div class="hud-bottom">
-    <div class="dpad" id="dpad">
-      <button class="dpad-btn dpad-up"    data-dir="up">▲</button>
-      <button class="dpad-btn dpad-left"  data-dir="left">◀</button>
-      <button class="dpad-btn dpad-center">●</button>
-      <button class="dpad-btn dpad-right" data-dir="right">▶</button>
-      <button class="dpad-btn dpad-down"  data-dir="down">▼</button>
-    </div>
     <div class="key-bar-wrap" id="key-bar-wrap">
       <div class="key-bar" id="key-bar">
         <div class="key-cap" data-key="A">A</div>
@@ -626,13 +605,13 @@
           </div>
           <div class="settings-section-title" style="margin-top:20px">CONTROL KEYS</div>
           <div class="control-keys-grid">
-            <span class="ck-label">Move</span>
-            <div class="ck-keys"><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></div>
             <span class="ck-label">Type</span>
             <div class="ck-keys">
               <span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="kbd">F</span>
               <span class="kbd">G</span><span class="kbd">H</span><span class="kbd">J</span><span class="kbd">K</span><span class="kbd">L</span>
             </div>
+            <span class="ck-label">Nova</span>
+            <div class="ck-keys"><span class="kbd">Space</span></div>
             <span class="ck-label">Pause</span>
             <div class="ck-keys"><span class="kbd">Esc</span></div>
           </div>
@@ -685,10 +664,10 @@
         <div class="settings-tab-content" data-tab="controls" style="display:none">
           <div class="settings-section-title">CONTROLS</div>
           <div style="color:rgba(255,255,255,0.7);font-size:13px;line-height:1.7">
-            <p>🎮 <strong>Arrow Keys</strong> — Move your hero</p>
-            <p>⌨ <strong>A S D F G H J K L</strong> — Attack matching enemy</p>
+            <p>⌨ <strong>Type Letters / Words</strong> — Fire laser at matching enemy</p>
+            <p>💥 <strong>Space</strong> — Trigger Cyber Nova when 100% charged</p>
             <p>⏸ <strong>Esc</strong> — Pause game</p>
-            <p>🎯 <strong>Crosshair button</strong> — Target nearest enemy</p>
+            <p>🎯 <strong>Crosshair button</strong> — Target nearest enemy / Trigger Nova</p>
           </div>
           <div class="setting-row" style="margin-top:16px">
             <span class="setting-label">Touch Controls</span>
@@ -1347,9 +1326,6 @@ document.addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   if (state === GS.PLAYING) {
     const k = e.key;
-    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
-      keys[k] = true; e.preventDefault(); return;
-    }
     if (k === 'Escape') { pauseGame(); return; }
     if (k === ' ') {
       e.preventDefault();
@@ -1369,17 +1345,6 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => { keys[e.key] = false; });
-
-document.querySelectorAll('.dpad-btn[data-dir]').forEach(btn => {
-  const dir = btn.dataset.dir;
-  const press = () => { dpadPressed[dir] = true; btn.classList.add('pressed'); };
-  const release = () => { dpadPressed[dir] = false; btn.classList.remove('pressed'); };
-  btn.addEventListener('mousedown', press);
-  btn.addEventListener('mouseup', release);
-  btn.addEventListener('mouseleave', release);
-  btn.addEventListener('touchstart', e => { e.preventDefault(); press(); }, { passive: false });
-  btn.addEventListener('touchend', e => { e.preventDefault(); release(); }, { passive: false });
-});
 
 // ═══════════════════════════════════════════════════════════
 // TYPING COMBAT, CHAIN LIGHTNING & CYBER NOVA
@@ -1591,21 +1556,10 @@ document.getElementById('btn-crosshair').addEventListener('click', () => {
 let gameTime = 0;
 
 function updatePlayer(dt) {
-  const boost = player.powerups.includes('faster_typing') ? 1.2 : 1;
-  const spd = player.speed * boost * dt;
-  const ARENA = 7.2;
-
-  let dx = 0, dy = 0;
-  if (keys['ArrowUp']    || dpadPressed['up'])    { dx -= spd; dy -= spd; }
-  if (keys['ArrowDown']  || dpadPressed['down'])   { dx += spd; dy += spd; }
-  if (keys['ArrowLeft']  || dpadPressed['left'])   { dx -= spd; dy += spd; }
-  if (keys['ArrowRight'] || dpadPressed['right'])  { dx += spd; dy -= spd; }
-
-  if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
-
-  player.x = Math.max(8 - ARENA, Math.min(8 + ARENA, player.x + dx));
-  player.y = Math.max(8 - ARENA, Math.min(8 + ARENA, player.y + dy));
-  player.bounceT += dt * (dx || dy ? 9 : 4);
+  // Hero stands grounded in the center for pure typing focus
+  player.x = 8;
+  player.y = 8;
+  player.bounceT += dt * 4.5;
 
   if (player.invincible > 0) player.invincible -= dt;
   if (player.muzzleT > 0) player.muzzleT -= dt;
@@ -2365,9 +2319,7 @@ function syncModePills() {
 }
 
 function applyTouchVisibility() {
-  const dpad = document.getElementById('dpad');
   const keyWrap = document.getElementById('key-bar-wrap');
-  if (dpad) dpad.style.opacity = settings.touchControls ? '1' : '0.25';
   if (keyWrap) keyWrap.style.opacity = settings.touchControls ? '1' : '0.65';
 }
 

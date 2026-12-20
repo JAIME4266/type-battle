@@ -14,7 +14,6 @@ An action-packed isometric **typing survival game** built as a single self-conta
 ## Controls
 | Action | Key / Control |
 |--------|---------------|
-| Move Hero | `Arrow Keys` or on-screen D-Pad |
 | Attack Enemy | Type matching letter / word (or tap key bar) |
 | Cyber Nova (at 100%) | `Space` or pulsing crosshair button |
 | Pause | `Esc` or `⏸` button |
