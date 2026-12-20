@@ -20,6 +20,7 @@ import { storage } from './storage.ts';
 import {
   initSDK,
   sdkCommercialBreak,
+  sdkConfigureAudio,
   sdkGameplayStart,
   sdkGameplayStop,
   sdkLoadingFinished,
@@ -1693,6 +1694,11 @@ function adjustPokiPill(): void {
 window.addEventListener('resize', adjustPokiPill);
 
 async function init(): Promise<void> {
+  sdkConfigureAudio(isMuted, (muted) => {
+    setMuted(muted, settings);
+    const btn = document.getElementById('btn-mute');
+    if (btn) btn.textContent = muted ? '🔇' : '🔊';
+  });
   await initSDK();
   await new Promise((r) => setTimeout(r, 1100));
 
