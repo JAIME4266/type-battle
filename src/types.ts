@@ -154,8 +154,31 @@ export interface PokiSDKInterface {
   movePill: (topPercent: number, topPx: number) => void;
 }
 
+export interface CrazyGamesAdCallbacks {
+  adStarted?: () => void;
+  adFinished?: () => void;
+  adError?: (error?: unknown) => void;
+}
+
+export interface CrazyGamesSDKInterface {
+  init: () => Promise<void>;
+  game: {
+    loadingStart?: () => void;
+    loadingStop?: () => void;
+    gameplayStart: () => void;
+    gameplayStop: () => void;
+    happytime?: () => void;
+  };
+  ad: {
+    requestAd: (type: 'midgame' | 'rewarded', callbacks?: CrazyGamesAdCallbacks) => void;
+  };
+}
+
 declare global {
   interface Window {
     PokiSDK?: PokiSDKInterface;
+    CrazyGames?: {
+      SDK?: CrazyGamesSDKInterface;
+    };
   }
 }
