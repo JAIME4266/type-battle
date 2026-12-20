@@ -12,6 +12,39 @@ const noopSDK: PokiSDKInterface = {
 
 let gameplayActive = false;
 
+function isPokiHost(): boolean {
+  const host = window.location.hostname;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('sdk') === 'poki' ||
+    host.endsWith('poki.com') ||
+    host.endsWith('poki-gdn.com') ||
+    host.endsWith('poki.dev')
+  );
+}
+
+function loadPokiScript(): Promise<void> {
+  return new Promise((resolve) => {
+    if (window.PokiSDK) {
+      resolve();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://game-cdn.poki.com/scripts/v2/poki-sdk.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => resolve();
+    document.head.appendChild(script);
+  });
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))
+  ]);
+}
+
 export function getSDK(): PokiSDKInterface {
   if (!window.PokiSDK) {
     window.PokiSDK = noopSDK;
@@ -20,9 +53,14 @@ export function getSDK(): PokiSDKInterface {
 }
 
 export async function initSDK(): Promise<void> {
+  if (!isPokiHost()) {
+    window.PokiSDK = noopSDK;
+    return;
+  }
+  await withTimeout(loadPokiScript(), 2000, undefined);
   const sdk = getSDK();
   try {
-    await sdk.init();
+    await withTimeout(sdk.init(), 2000, undefined);
   } catch {
     window.PokiSDK = noopSDK;
   }
@@ -47,11 +85,11 @@ export function sdkGameplayStop(): void {
 }
 
 export function sdkCommercialBreak(): Promise<void> {
-  return getSDK().commercialBreak().catch(() => {});
+  return withTimeout(getSDK().commercialBreak().catch(() => {}), 3000, undefined);
 }
 
 export function sdkRewardedBreak(): Promise<boolean> {
-  return getSDK().rewardedBreak().catch(() => false);
+  return withTimeout(getSDK().rewardedBreak().catch(() => false), 3000, false);
 }
 
 export function sdkMovePill(topPercent: number, topPx: number): void {
