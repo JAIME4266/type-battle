@@ -520,10 +520,10 @@
         <div class="key-cap" data-key="K">K</div>
         <div class="key-cap" data-key="L">L</div>
       </div>
-      <div class="key-hint" id="key-hint">⌨ Type enemy letters • Space = Cyber Nova when full!</div>
+      <div class="key-hint" id="key-hint">⌨ Type enemy letters • Space = Cyber Nova at 90%+!</div>
     </div>
     <div class="crosshair-wrap">
-      <button class="btn-crosshair" id="btn-crosshair" title="Target nearest / Trigger Nova">⊕</button>
+      <button class="btn-crosshair" id="btn-crosshair" title="Trigger Cyber Nova (needs 90%+ charge)">⊕</button>
       <div class="nova-label" id="nova-label">NOVA 0%</div>
     </div>
   </div>
@@ -665,9 +665,9 @@
           <div class="settings-section-title">CONTROLS</div>
           <div style="color:rgba(255,255,255,0.7);font-size:13px;line-height:1.7">
             <p>⌨ <strong>Type Letters / Words</strong> — Fire laser at matching enemy</p>
-            <p>💥 <strong>Space</strong> — Trigger Cyber Nova when 100% charged</p>
+            <p>💥 <strong>Space</strong> — Trigger Cyber Nova when 90%+ charged</p>
             <p>⏸ <strong>Esc</strong> — Pause game</p>
-            <p>🎯 <strong>Crosshair button</strong> — Target nearest enemy / Trigger Nova</p>
+            <p>🎯 <strong>Nova button</strong> — Trigger Cyber Nova (needs 90%+ charge)</p>
           </div>
           <div class="setting-row" style="margin-top:16px">
             <span class="setting-label">Touch Controls</span>
@@ -737,7 +737,7 @@
       <div class="htp-steps">
         <div class="htp-step"><div class="htp-num">1</div><div class="htp-text">Type the <strong>letter or word</strong> above each enemy to fire a laser!</div></div>
         <div class="htp-step"><div class="htp-num">2</div><div class="htp-text">Watch out for <strong>Sprinters</strong>, <strong>Shielded Tanks</strong>, and <strong>Wave Bosses</strong>!</div></div>
-        <div class="htp-step"><div class="htp-num">3</div><div class="htp-text">Press <strong>Space</strong> when <strong>NOVA</strong> hits 100% to blast nearby enemies!</div></div>
+        <div class="htp-step"><div class="htp-num">3</div><div class="htp-text">Press <strong>Space</strong> when <strong>NOVA</strong> reaches <strong>90%+</strong> to blast enemies!</div></div>
       </div>
     </div>
     <div class="feature-cards">
@@ -1287,11 +1287,11 @@ function renderKeyBar() {
   const showSet = settings.typingMode === 'homerow' ? HOME_ROW.split('') : ['A','S','D','F','G','H','J','K','L'];
   const hint = document.getElementById('key-hint');
   if (settings.typingMode === 'homerow') {
-    if (hint) hint.textContent = '⌨ Type A–L • Space = Cyber Nova when 100%!';
+    if (hint) hint.textContent = '⌨ Type A–L • Space = Cyber Nova at 90%+!';
   } else if (settings.typingMode === 'alpha') {
-    if (hint) hint.textContent = '⌨ Full Alphabet (A–Z) • Space = Cyber Nova!';
+    if (hint) hint.textContent = '⌨ Full Alphabet (A–Z) • Space = Cyber Nova at 90%+!';
   } else {
-    if (hint) hint.textContent = '⌨ Type the full word above each enemy • Space = Nova!';
+    if (hint) hint.textContent = '⌨ Type the full word • Space = Cyber Nova at 90%+!';
   }
 
   let keysToShow = showSet;
@@ -1329,7 +1329,7 @@ document.addEventListener('keydown', e => {
     if (k === 'Escape') { pauseGame(); return; }
     if (k === ' ') {
       e.preventDefault();
-      if (player.novaCharge >= 100) triggerNova();
+      if (player.novaCharge >= 90) triggerNova();
       return;
     }
     const letter = k.toUpperCase();
@@ -1488,7 +1488,7 @@ function killEnemy(enemy, fromChain = false) {
 }
 
 function triggerNova() {
-  if (player.novaCharge < 100 || state !== GS.PLAYING) return;
+  if (player.novaCharge < 90 || state !== GS.PLAYING) return;
   player.novaCharge = 0;
   const pPos = worldToScreen(player.x, player.y);
   spawnShockwave(pPos.x, pPos.y, '#FFC107', 260);
@@ -1541,13 +1541,13 @@ function nextWave() {
 document.getElementById('btn-crosshair').addEventListener('click', () => {
   if (state !== GS.PLAYING) return;
   ensureAudio();
-  if (player.novaCharge >= 100) { triggerNova(); return; }
-  const alive = enemies.filter(e => !e.dying);
-  if (alive.length === 0) return;
-  const nearest = alive.reduce((a, b) =>
-    Math.hypot(a.x - player.x, a.y - player.y) < Math.hypot(b.x - player.x, b.y - player.y) ? a : b
-  );
-  handleTyping(nearest.letter);
+  if (player.novaCharge >= 90) {
+    triggerNova();
+    return;
+  }
+  const pPos = worldToScreen(player.x, player.y);
+  playMiss();
+  showFloatingPopup(pPos.x, pPos.y, 'NEED 90% NOVA! (' + Math.floor(player.novaCharge) + '%)', 'info');
 });
 
 // ═══════════════════════════════════════════════════════════
@@ -1684,13 +1684,14 @@ function updateHUD() {
   // Nova charge UI
   const btnX = document.getElementById('btn-crosshair');
   const novaLbl = document.getElementById('nova-label');
-  const ready = player.novaCharge >= 100;
+  const ready = player.novaCharge >= 90;
   if (btnX) {
     btnX.classList.toggle('nova-ready', ready);
     btnX.textContent = ready ? '💥' : '⊕';
+    btnX.style.opacity = ready ? '1' : '0.55';
   }
   if (novaLbl) {
-    novaLbl.textContent = ready ? 'NOVA READY!' : 'NOVA ' + Math.floor(player.novaCharge) + '%';
+    novaLbl.textContent = ready ? 'NOVA READY! (' + Math.floor(player.novaCharge) + '%)' : 'NOVA ' + Math.floor(player.novaCharge) + '%';
     novaLbl.classList.toggle('ready', ready);
   }
 

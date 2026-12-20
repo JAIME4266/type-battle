@@ -7,7 +7,7 @@ An action-packed isometric **typing survival game** built as a single self-conta
 - **Enemy Archetypes:** Shadow Blobs, fast Sprinters, Shielded Tanks, and **Word Bosses** (Wave 2+)
 - **4 Evolving Arena Biomes:** Emerald Meadow → Sunset Ruins → Neon Night → Volcanic Citadel
 - **6 Level-Up Power-Ups:** Faster Typing, More Health, Double Score, Chain Lightning, Frost Field, and Energy Shield (with reroll!)
-- **Cyber Nova Special:** Charge to 100% and press `Space` (or click the crosshair button) to shockwave the arena
+- **Cyber Nova Special:** Charge to **90%+** and press `Space` (or click the Nova button) to shockwave the arena
 - **Live Audio Engine:** Synthesized Web Audio SFX + adaptive background synth music with independent Master, SFX, and Music sliders
 - **Stats & Leaderboard:** Live WPM, Accuracy %, Wave Reached, and custom player name saved locally
 
@@ -15,7 +15,7 @@ An action-packed isometric **typing survival game** built as a single self-conta
 | Action | Key / Control |
 |--------|---------------|
 | Attack Enemy | Type matching letter / word (or tap key bar) |
-| Cyber Nova (at 100%) | `Space` or pulsing crosshair button |
+| Cyber Nova (at 90%+) | `Space` or pulsing Nova button |
 | Pause | `Esc` or `⏸` button |
 
 ## Run Locally
