@@ -98,10 +98,13 @@ function resizeCanvas(): void {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
+const HERO_POS = { x: 11.8, y: 11.8 };
+
 function worldToScreen(wx: number, wy: number, wz = 0): { x: number; y: number } {
+  const originY = Math.max(40, canvas.height * 0.44 - 8 * ISO.tileH);
   return {
     x: ((wx - wy) * ISO.tileW) / 2 + canvas.width / 2,
-    y: ((wx + wy) * ISO.tileH) / 2 - wz * 28 + canvas.height * 0.42
+    y: ((wx + wy) * ISO.tileH) / 2 - wz * 28 + originY
   };
 }
 
@@ -114,7 +117,7 @@ function getCurrentBiome(): Biome {
 // PLAYER
 // ═══════════════════════════════════════════════════════════
 const player: Player = {
-  x: 8, y: 8, z: 0,
+  x: HERO_POS.x, y: HERO_POS.y, z: 0,
   hp: 100, maxHp: 100,
   level: 1, xp: 0, xpToNext: 90,
   score: 0, combo: 0, maxCombo: 0,
@@ -132,7 +135,7 @@ const player: Player = {
 };
 
 function resetPlayer(): void {
-  player.x = 8; player.y = 8; player.z = 0;
+  player.x = HERO_POS.x; player.y = HERO_POS.y; player.z = 0;
   player.hp = 100; player.maxHp = 100;
   player.level = 1; player.xp = 0; player.xpToNext = 90;
   player.score = 0; player.combo = 0; player.maxCombo = 0;
@@ -214,8 +217,11 @@ function pickEnemyText(isBoss = false): string {
 function spawnEnemy(now: number, forceBoss = false): void {
   if (!forceBoss && enemies.filter((e) => !e.dying).length >= wave.maxActive) return;
 
-  const angle = Math.random() * Math.PI * 2;
-  const r = forceBoss ? 6.8 : 6.4 + Math.random() * 0.7;
+  // Front-row theater arc: spawn across Left → Back/Top → Right edges so no enemy hides behind the keyboard bar
+  const arcCenter = -Math.PI * 0.75;
+  const arcSpread = forceBoss ? Math.PI * 0.4 : Math.PI * 1.05;
+  const angle = arcCenter + (Math.random() - 0.5) * arcSpread;
+  const r = forceBoss ? 6.6 : 6.2 + Math.random() * 0.8;
   const diff = settings.difficulty;
 
   let kind: EnemyKind = 'blob';
@@ -652,8 +658,8 @@ document.getElementById('btn-crosshair')?.addEventListener('click', () => {
 let gameTime = 0;
 
 function updatePlayer(dt: number): void {
-  player.x = 8;
-  player.y = 8;
+  player.x = HERO_POS.x;
+  player.y = HERO_POS.y;
   player.bounceT += dt * 4.5;
   if (player.invincible > 0) player.invincible -= dt;
   if (player.muzzleT > 0) player.muzzleT -= dt;
