@@ -39,5 +39,4 @@ src/
 └── storage.ts   # Incognito-safe typed localStorage helper
 ```
 
-## Publishing to Poki / CrazyGames
-Run `npm run build` and zip the **contents** of `dist/` (with `index.html` at the zip root). `vite.config.ts` sets `base: './'` so all assets load cleanly on GitHub Pages, Poki, and CrazyGames.
+
